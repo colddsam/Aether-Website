@@ -13,12 +13,15 @@ import { BrandMark } from "./BrandMark";
 export function SiteFooter() {
   return (
     <footer className="border-t border-line-subtle bg-surface">
-      <div className="mx-auto max-w-[1240px] px-4 py-12 sm:px-6">
+      <div className="mx-auto max-w-[1260px] px-4 py-14 sm:px-6">
         <div className="grid gap-10 md:grid-cols-12">
           <div className="md:col-span-4">
             <Link href="/" className="inline-flex items-center gap-2.5 text-ink">
               <BrandMark className="h-7 w-7" />
-              <span className="text-base font-semibold tracking-tight">
+              <span
+                translate="no"
+                className="font-display text-base font-semibold tracking-tight"
+              >
                 Aether Engine
               </span>
             </Link>
@@ -28,28 +31,36 @@ export function SiteFooter() {
               Open-source under the MIT License and engineered for local-first
               workflows.
             </p>
-            <div className="mt-4 flex flex-wrap gap-2 font-mono text-[11px] text-ink-muted">
-              <span className="rounded border border-line bg-canvas px-2 py-0.5">
-                Rust {ENGINE_BASELINE.rustVersion}
-              </span>
-              <span className="rounded border border-line bg-canvas px-2 py-0.5">
-                {ENGINE_BASELINE.graphicsStack}
-              </span>
-              <span className="rounded border border-line bg-canvas px-2 py-0.5">
-                {ENGINE_BASELINE.license}
-              </span>
-            </div>
+            <dl className="mt-5 grid grid-cols-3 gap-3 border-t border-line-subtle pt-4 font-mono text-[11px]">
+              <div>
+                <dt className="text-ink-muted">Rust</dt>
+                <dd className="mt-0.5 tabular-nums text-ink">
+                  {ENGINE_BASELINE.rustVersion}
+                </dd>
+              </div>
+              <div>
+                <dt className="text-ink-muted">Graphics</dt>
+                <dd className="mt-0.5 text-ink">wgpu 30</dd>
+              </div>
+              <div>
+                <dt className="text-ink-muted">License</dt>
+                <dd className="mt-0.5 text-ink">{ENGINE_BASELINE.license}</dd>
+              </div>
+            </dl>
           </div>
 
           <div className="grid grid-cols-2 gap-8 sm:grid-cols-3 md:col-span-8">
             <div>
-              <h2 className="font-mono text-xs font-medium text-ink">
-                Product
-              </h2>
-              <ul className="mt-3 space-y-2 text-sm text-ink-secondary">
+              <h2 className="text-xs font-semibold text-ink">Engine</h2>
+              <ul className="mt-3 space-y-2.5 text-sm text-ink-secondary">
                 <li>
                   <Link href="/features" className="hover:text-ink">
-                    Feature Overview
+                    Capabilities & Crates
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/workflows" className="hover:text-ink">
+                    Interactive Workflows
                   </Link>
                 </li>
                 <li>
@@ -74,16 +85,14 @@ export function SiteFooter() {
             </div>
 
             <div>
-              <h2 className="font-mono text-xs font-medium text-ink">
-                Documentation
-              </h2>
-              <ul className="mt-3 space-y-2 text-sm text-ink-secondary">
+              <h2 className="text-xs font-semibold text-ink">Documentation</h2>
+              <ul className="mt-3 space-y-2.5 text-sm text-ink-secondary">
                 <li>
                   <Link
                     href="/docs/getting-started/install-and-run"
                     className="hover:text-ink"
                   >
-                    Install & Quick Start
+                    Install & Run
                   </Link>
                 </li>
                 <li>
@@ -109,17 +118,17 @@ export function SiteFooter() {
                 </li>
                 <li>
                   <Link href="/docs/reference/cli" className="hover:text-ink">
-                    CLI Reference
+                    Interactive CLI Reference
                   </Link>
                 </li>
               </ul>
             </div>
 
             <div>
-              <h2 className="font-mono text-xs font-medium text-ink">
+              <h2 className="text-xs font-semibold text-ink">
                 Source & Governance
               </h2>
-              <ul className="mt-3 space-y-2 text-sm text-ink-secondary">
+              <ul className="mt-3 space-y-2.5 text-sm text-ink-secondary">
                 <li>
                   <a
                     href={REPO_URL}

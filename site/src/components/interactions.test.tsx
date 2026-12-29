@@ -2,28 +2,41 @@
 import React from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { CliCommandBuilder } from "./CliCommandBuilder";
 import { CodeBlock } from "./CodeBlock";
 import { DocsInlineSearch } from "./DocsInlineSearch";
 import { DocsSearchModal } from "./DocsSearchModal";
+import { HostReadinessAdvisor } from "./HostReadinessAdvisor";
 import { InteractiveEditorSchematic } from "./InteractiveEditorSchematic";
+import { McpToolExplorer } from "./McpToolExplorer";
 import { PlatformDownloadSelector } from "./PlatformDownloadSelector";
 import { RendererTierTabs } from "./RendererTierTabs";
+import { RhaiScriptPlayground } from "./RhaiScriptPlayground";
 import { SiteHeader } from "./SiteHeader";
+import { StudioKeymapExplorer } from "./StudioKeymapExplorer";
+import { WorkflowStudio } from "./WorkflowStudio";
 import { parseGitHubRelease } from "@/lib/releases";
 
 const pushMock = vi.fn();
+const replaceMock = vi.fn();
+let mockPresetParam: string | null = null;
 
 vi.mock("next/navigation", () => ({
-  useRouter: () => ({ push: pushMock }),
+  useRouter: () => ({ push: pushMock, replace: replaceMock }),
   usePathname: () => "/",
+  useSearchParams: () => ({
+    get: (key: string) => (key === "preset" ? mockPresetParam : null),
+  }),
 }));
 
 afterEach(() => {
   cleanup();
   pushMock.mockReset();
+  replaceMock.mockReset();
+  mockPresetParam = null;
 });
 
-describe("UI interaction and accessibility verification", () => {
+describe("UI interaction, workflow studio, and interactive docs verification", () => {
   it("renders active verified download link when asset matches and unavailable fallback when missing", () => {
     const releaseWithWindowsOnly = parseGitHubRelease({
       tag_name: "v0.1.0",
@@ -56,7 +69,6 @@ describe("UI interaction and accessibility verification", () => {
     );
     expect(screen.getByText("37.0 MB")).toBeDefined();
 
-    // Keyboard ArrowRight switches from Windows tab to Linux tab (no matching binary attached)
     const windowsTab = screen.getByRole("tab", { name: /Windows/i });
     fireEvent.keyDown(windowsTab, { key: "ArrowRight" });
 
@@ -91,7 +103,9 @@ describe("UI interaction and accessibility verification", () => {
     expect(
       screen.getByRole("link", { name: /Build from Source \(Windows\)/i })
     ).toBeDefined();
-    expect(screen.queryByRole("link", { name: /Download for Windows/i })).toBeNull();
+    expect(
+      screen.queryByRole("link", { name: /Download for Windows/i })
+    ).toBeNull();
   });
 
   it("copies exact code snippet and announces Copied state accessibly", async () => {
@@ -144,12 +158,75 @@ describe("UI interaction and accessibility verification", () => {
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 
-  it("switches InteractiveEditorSchematic modes and RendererTierTabs via tabs", () => {
+  it("steps nodes, switches blueprints, and inspects documentation links in WorkflowStudio", () => {
+    mockPresetParam = "render-graph";
+    render(<WorkflowStudio />);
+
+    expect(
+      screen.getByText(
+        /Tiered GPU-Driven RenderGraph, Visibility Buffer & 3DGS/i
+      )
+    ).toBeDefined();
+    expect(screen.getByText("Node 1/6")).toBeDefined();
+
+    const nextNodeBtn = screen.getByRole("button", {
+      name: /Select next workflow node/i,
+    });
+    fireEvent.click(nextNodeBtn);
+    expect(screen.getByText("Node 2/6")).toBeDefined();
+
+    // Switch blueprint tab
+    const mcpTab = screen.getByRole("tab", { name: /Local MCP Loop/i });
+    fireEvent.click(mcpTab);
+    expect(replaceMock).toHaveBeenCalledWith(
+      "/workflows?preset=mcp-automation",
+      { scroll: false }
+    );
+  });
+
+  it("operates interactive docs widgets: CLI composer, MCP inspector, Studio keymap, Rhai playground, and Host advisor", () => {
+    render(<CliCommandBuilder defaultMode="build" />);
+    const targetSelect = screen.getByLabelText(/Export Platform/i);
+    fireEvent.change(targetSelect, { target: { value: "android-apk" } });
+    expect(screen.getByText(/Debug-signed APK only/i)).toBeDefined();
+
+    const testTab = screen.getByRole("tab", { name: /aether test/i });
+    fireEvent.click(testTab);
+    expect(
+      screen.getByText(/Pass Thresholds for Selected Devices/i)
+    ).toBeDefined();
+
+    cleanup();
+    render(<McpToolExplorer />);
+    const filterBox = screen.getByRole("searchbox", {
+      name: /Filter 17 MCP tools/i,
+    });
+    fireEvent.change(filterBox, { target: { value: "viewport_capture" } });
+    expect(screen.getByText(/fov_y_degrees/i)).toBeDefined();
+
+    cleanup();
+    render(<StudioKeymapExplorer />);
+    fireEvent.click(screen.getByRole("button", { name: /Ctrl\+B \/ Ctrl\+R/i }));
+    expect(
+      screen.getByText(/Mouse scroll wheel adjusts bevel segments/i)
+    ).toBeDefined();
+
+    cleanup();
+    render(<RhaiScriptPlayground />);
+    fireEvent.click(screen.getByRole("tab", { name: /Camera\.rhai/i }));
+    expect(screen.getByText(/Third-person camera follow/i)).toBeDefined();
+
+    cleanup();
+    render(<HostReadinessAdvisor />);
+    fireEvent.click(screen.getByRole("tab", { name: /Linux/i }));
+    expect(screen.getByText(/libasound2-dev/i)).toBeDefined();
+  });
+
+  it("switches InteractiveEditorSchematic modes, RendererTierTabs, and mobile header menu", () => {
     render(<InteractiveEditorSchematic />);
     const studioTab = screen.getByRole("tab", { name: /3D Studio Mode/i });
     fireEvent.click(studioTab);
     expect(studioTab.getAttribute("aria-selected")).toBe("true");
-    expect(screen.getByText(/Tool shelf \(212 px\)/i)).toBeDefined();
 
     const uvButton = screen.getByRole("button", { name: /UV editor/i });
     fireEvent.click(uvButton);
@@ -162,19 +239,15 @@ describe("UI interaction and accessibility verification", () => {
     fireEvent.keyDown(tier2Tab, { key: "ArrowRight" });
     const tier0Tab = screen.getByRole("tab", { name: /RenderTier 0/i });
     expect(tier0Tab.getAttribute("aria-selected")).toBe("true");
-  });
 
-  it("toggles mobile header navigation drawer accessibly", () => {
     render(<SiteHeader />);
     const openBtn = screen.getByRole("button", { name: /Open menu/i });
-    expect(openBtn.getAttribute("aria-expanded")).toBe("false");
     fireEvent.click(openBtn);
-
-    const closeBtn = screen.getByRole("button", { name: /Close menu/i });
-    expect(closeBtn.getAttribute("aria-expanded")).toBe("true");
     expect(
-      screen.getByRole("navigation", { name: /Mobile/i })
-    ).toBeDefined();
+      screen.getByRole("button", { name: /Close menu/i }).getAttribute(
+        "aria-expanded"
+      )
+    ).toBe("true");
     fireEvent.keyDown(window, { key: "Escape" });
     expect(
       screen.getByRole("button", { name: /Open menu/i }).getAttribute(

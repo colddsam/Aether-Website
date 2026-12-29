@@ -24,17 +24,14 @@ export default async function ReleasesPage() {
 
   return (
     <div>
-      <section className="border-b border-line-subtle bg-workstation-grid">
-        <div className="mx-auto max-w-[1240px] px-4 py-12 sm:px-6">
+      <section className="border-b border-line-subtle">
+        <div className="mx-auto max-w-[1260px] px-4 py-12 sm:px-6">
           <div className="flex flex-wrap items-end justify-between gap-4">
-            <div>
-              <p className="font-mono text-xs text-accent">
-                Semantic Versioning · Release Ledger
-              </p>
-              <h1 className="mt-2 text-3xl font-semibold tracking-tight text-ink sm:text-4xl">
+            <div className="max-w-2xl">
+              <h1 className="text-3xl font-semibold tracking-tight text-ink sm:text-4xl">
                 Releases & Changelog
               </h1>
-              <p className="mt-3 max-w-2xl text-sm leading-relaxed text-ink-secondary">
+              <p className="mt-3 text-sm leading-relaxed text-ink-secondary">
                 Live release history fetched from{" "}
                 <code className="font-mono text-ink">
                   github.com/colddsam/Aether/releases
@@ -49,7 +46,7 @@ export default async function ReleasesPage() {
                 href={REPO_RELEASES_URL}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 rounded border border-line-strong bg-surface px-3.5 py-1.5 text-xs font-medium text-ink hover:bg-raised"
+                className="inline-flex items-center gap-1.5 rounded border border-line-strong bg-surface px-3.5 py-1.5 text-xs font-medium text-ink transition-colors hover:bg-raised"
               >
                 <span>GitHub Releases</span>
                 <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -60,7 +57,7 @@ export default async function ReleasesPage() {
           {listResult.status !== "ok" && listResult.errorMessage ? (
             <div
               role="status"
-              className="mt-6 rounded-md border border-amber/40 bg-amber-dim px-4 py-3 text-xs text-ink-secondary"
+              className="mt-6 rounded-lg border border-amber/40 bg-amber-dim px-4 py-3 text-xs text-ink-secondary"
             >
               <strong className="font-medium text-amber">
                 Release feed status ({listResult.status}):
@@ -71,18 +68,18 @@ export default async function ReleasesPage() {
         </div>
       </section>
 
-      <section className="mx-auto max-w-[1240px] px-4 py-12 sm:px-6">
+      <section className="mx-auto max-w-[1260px] px-4 py-12 sm:px-6">
         {releases.length === 0 ? (
-          <div className="rounded-md border border-line bg-surface p-8">
+          <div className="rounded-lg border border-line bg-surface p-8">
             <h2 className="text-lg font-semibold text-ink">
               Live GitHub release feed unavailable
             </h2>
             <p className="mt-2 max-w-2xl text-sm text-ink-secondary">
               The site could not retrieve the live release list from the GitHub
-              API right now. You can inspect all tagged releases directly on
-              GitHub or read the repository&apos;s <code className="font-mono text-ink">RELEASE.md</code>{" "}
-              ledger (latest documented release: <strong>v0.1.0</strong>,
-              2026-12-29).
+              API right now. Inspect tagged releases directly on GitHub or read
+              the repository&apos;s{" "}
+              <code className="font-mono text-ink">RELEASE.md</code> ledger
+              (latest documented release: <strong>v0.1.0</strong>, 2026-12-29).
             </p>
             <div className="mt-5 flex flex-wrap gap-3">
               <a
@@ -103,17 +100,16 @@ export default async function ReleasesPage() {
             </div>
           </div>
         ) : (
-          <div className="space-y-10">
+          <div className="space-y-12">
             {releases.map((rel, index) => (
               <article
                 key={rel.tagName}
                 id={rel.tagName}
-                className="overflow-hidden rounded-md border border-line-strong bg-surface"
+                className="overflow-hidden rounded-lg border border-line-strong bg-surface"
               >
-                {/* Release Header */}
                 <div className="flex flex-wrap items-center justify-between gap-4 border-b border-line bg-canvas px-6 py-4">
                   <div className="flex flex-wrap items-center gap-3">
-                    <span className="inline-flex items-center gap-1.5 rounded bg-accent-dim px-2.5 py-1 font-mono text-xs font-semibold text-accent">
+                    <span className="inline-flex items-center gap-1.5 rounded bg-accent-dim px-2.5 py-1 font-mono text-xs font-semibold tabular-nums text-accent">
                       <Tag className="h-3.5 w-3.5" aria-hidden="true" />
                       <span>{rel.tagName}</span>
                     </span>
@@ -125,14 +121,9 @@ export default async function ReleasesPage() {
                         Latest
                       </span>
                     ) : null}
-                    {rel.isPrerelease ? (
-                      <span className="rounded border border-amber/40 bg-amber-dim px-2 py-0.5 font-mono text-[11px] text-amber">
-                        Pre-release
-                      </span>
-                    ) : null}
                   </div>
 
-                  <div className="flex items-center gap-4 font-mono text-xs text-ink-muted">
+                  <div className="flex items-center gap-4 font-mono text-xs tabular-nums text-ink-muted">
                     <time dateTime={rel.publishedAt ?? undefined}>
                       {rel.formattedDate}
                     </time>
@@ -148,12 +139,11 @@ export default async function ReleasesPage() {
                   </div>
                 </div>
 
-                <div className="grid gap-8 p-6 lg:grid-cols-12">
-                  {/* Highlights & Limitations */}
+                <div className="grid gap-10 p-6 lg:grid-cols-12">
                   <div className="space-y-6 lg:col-span-7">
                     {rel.highlights.length > 0 ? (
                       <div>
-                        <h3 className="font-mono text-xs font-semibold text-ink">
+                        <h3 className="text-sm font-semibold text-ink">
                           Release Highlights
                         </h3>
                         <ul className="mt-3 space-y-2 text-xs leading-relaxed text-ink-secondary">
@@ -167,7 +157,7 @@ export default async function ReleasesPage() {
                       </div>
                     ) : rel.body ? (
                       <div>
-                        <h3 className="font-mono text-xs font-semibold text-ink">
+                        <h3 className="text-sm font-semibold text-ink">
                           Release Notes
                         </h3>
                         <pre className="mt-3 whitespace-pre-wrap rounded border border-line bg-canvas p-4 font-mono text-xs leading-relaxed text-ink-secondary">
@@ -176,9 +166,8 @@ export default async function ReleasesPage() {
                       </div>
                     ) : null}
 
-                    {/* Known Limitations */}
                     <div className="rounded-md border border-amber/35 bg-amber-dim p-4">
-                      <div className="flex items-center gap-2 font-mono text-xs font-semibold text-amber">
+                      <div className="flex items-center gap-2 text-xs font-semibold text-amber">
                         <AlertTriangle className="h-4 w-4" aria-hidden="true" />
                         <span>Known Limitations ({rel.tagName})</span>
                       </div>
@@ -187,29 +176,28 @@ export default async function ReleasesPage() {
                           ? rel.knownLimitations
                           : KNOWN_LIMITATIONS_V010.map((k) => k.summary)
                         ).map((lim) => (
-                          <li key={lim}>• {lim}</li>
+                          <li key={lim}>{lim}</li>
                         ))}
                       </ul>
                     </div>
                   </div>
 
-                  {/* Attached Assets & Source Archives */}
-                  <div className="space-y-5 lg:col-span-5">
-                    <div className="rounded-md border border-line bg-canvas p-4">
+                  <div className="space-y-6 lg:col-span-5">
+                    <div>
                       <div className="flex items-center justify-between">
-                        <h3 className="font-mono text-xs font-semibold text-ink">
+                        <h3 className="text-sm font-semibold tabular-nums text-ink">
                           Attached Release Binaries ({rel.assets.length})
                         </h3>
                         <Link
                           href="/download"
-                          className="font-mono text-[11px] text-accent hover:underline"
+                          className="font-mono text-xs text-accent hover:underline"
                         >
                           Download page
                         </Link>
                       </div>
 
                       {rel.assets.length > 0 ? (
-                        <ul className="mt-3 divide-y divide-line-subtle">
+                        <ul className="mt-3 divide-y divide-line-subtle border-y border-line">
                           {rel.assets.map((asset) => (
                             <li
                               key={asset.downloadUrl}
@@ -219,7 +207,7 @@ export default async function ReleasesPage() {
                                 <div className="truncate font-mono text-ink">
                                   {asset.name}
                                 </div>
-                                <div className="font-mono text-[11px] text-ink-muted">
+                                <div className="font-mono text-[11px] tabular-nums text-ink-muted">
                                   {asset.label} · {asset.formattedSize}
                                 </div>
                               </div>
@@ -237,7 +225,7 @@ export default async function ReleasesPage() {
                           ))}
                         </ul>
                       ) : (
-                        <div className="mt-3 rounded border border-line-subtle bg-surface p-3 text-xs text-ink-secondary">
+                        <p className="mt-2 rounded border border-line bg-canvas p-3.5 text-xs text-ink-secondary">
                           No prebuilt binary archives are currently attached to{" "}
                           <code className="font-mono text-ink">
                             {rel.tagName}
@@ -250,19 +238,19 @@ export default async function ReleasesPage() {
                             Build from Source
                           </Link>{" "}
                           with Rust 1.95+.
-                        </div>
+                        </p>
                       )}
                     </div>
 
-                    <div className="rounded-md border border-line bg-canvas p-4">
-                      <div className="flex items-center gap-2 font-mono text-xs font-semibold text-ink">
+                    <div className="border-t border-line pt-5">
+                      <div className="flex items-center gap-2 text-sm font-semibold text-ink">
                         <FileArchive
-                          className="h-3.5 w-3.5 text-accent"
+                          className="h-4 w-4 text-accent"
                           aria-hidden="true"
                         />
                         <span>Source Code Archives</span>
                       </div>
-                      <p className="mt-1 text-[11px] text-ink-muted">
+                      <p className="mt-1 text-xs text-ink-muted">
                         Tagged repository source snapshots (not prebuilt
                         installers):
                       </p>
@@ -273,7 +261,7 @@ export default async function ReleasesPage() {
                             href={src.url}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="flex items-center justify-between rounded border border-line bg-surface px-3 py-2 font-mono text-xs text-ink-secondary hover:border-line-strong hover:text-ink"
+                            className="flex items-center justify-between rounded border border-line bg-canvas px-3 py-2 font-mono text-xs text-ink-secondary transition-colors hover:border-line-strong hover:text-ink"
                           >
                             <span>{src.label}</span>
                             <ArrowUpRight

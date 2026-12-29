@@ -33,13 +33,10 @@ SOFTWARE.`;
 export default function LicensePage() {
   return (
     <div className="mx-auto max-w-[960px] px-4 py-14 sm:px-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <p className="font-mono text-xs text-accent">Open-Source Licensing</p>
-          <h1 className="mt-1.5 text-3xl font-semibold tracking-tight text-ink">
-            MIT License
-          </h1>
-        </div>
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line pb-6">
+        <h1 className="text-3xl font-semibold tracking-tight text-ink">
+          MIT License
+        </h1>
         <div className="flex flex-wrap gap-2">
           <SourceBadgeLink label="LICENSE" path="LICENSE" />
           <SourceBadgeLink
@@ -49,30 +46,30 @@ export default function LicensePage() {
         </div>
       </div>
 
-      <div className="mt-8 grid gap-4 sm:grid-cols-2">
-        <div className="rounded-md border border-line bg-surface p-5">
-          <h2 className="text-sm font-semibold text-ink">
+      <div className="mt-8 grid gap-8 sm:grid-cols-2">
+        <div>
+          <h2 className="text-base font-semibold text-ink">
             Commercial & Non-Commercial Games
           </h2>
-          <p className="mt-2 text-xs leading-relaxed text-ink-secondary">
+          <p className="mt-2 text-sm leading-relaxed text-ink-secondary">
             You may use Aether Engine to create, export, test, and distribute
             commercial or non-commercial games, simulations, and 3D assets
             without engine royalties. You retain intellectual property rights in
             your scenes, scripts, models, textures, audio, and exported builds.
           </p>
         </div>
-        <div className="rounded-md border border-amber/35 bg-amber-dim p-5">
-          <h2 className="text-sm font-semibold text-amber">
+        <div>
+          <h2 className="text-base font-semibold text-amber">
             Third-Party Dependency Caveat
           </h2>
-          <p className="mt-2 text-xs leading-relaxed text-ink-secondary">
+          <p className="mt-2 text-sm leading-relaxed text-ink-secondary">
             Aether depends on open-source Rust crates and external host
-            toolchains (such as <code className="font-mono text-ink">wgpu</code>,{" "}
-            <code className="font-mono text-ink">egui</code>,{" "}
-            <code className="font-mono text-ink">rhai</code>,{" "}
-            <code className="font-mono text-ink">hecs</code>,{" "}
-            <code className="font-mono text-ink">zig</code>,{" "}
-            <code className="font-mono text-ink">wasm-pack</code>, Android
+            toolchains (such as <code className="font-mono text-xs text-ink">wgpu</code>,{" "}
+            <code className="font-mono text-xs text-ink">egui</code>,{" "}
+            <code className="font-mono text-xs text-ink">rhai</code>,{" "}
+            <code className="font-mono text-xs text-ink">hecs</code>,{" "}
+            <code className="font-mono text-xs text-ink">zig</code>,{" "}
+            <code className="font-mono text-xs text-ink">wasm-pack</code>, Android
             SDK/NDK, QEMU, Playwright, and Xcode), as well as any assets you
             import. Each dependency or imported asset retains its own license
             obligations.
@@ -80,7 +77,7 @@ export default function LicensePage() {
         </div>
       </div>
 
-      <div className="mt-8 overflow-hidden rounded-md border border-line bg-code">
+      <div className="mt-8 overflow-hidden rounded-lg border border-line bg-code">
         <div className="border-b border-line bg-surface px-4 py-2.5 font-mono text-xs text-ink-secondary">
           Verbatim repository LICENSE
         </div>

@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ArrowUpRight, Download, Menu, Search, X } from "lucide-react";
+import { ArrowUpRight, Download, Menu, Search, Workflow, X } from "lucide-react";
 import { REPO_URL } from "@/lib/constants";
 import { BrandMark } from "./BrandMark";
 import { DocsSearchModal } from "./DocsSearchModal";
@@ -11,6 +11,7 @@ import { DocsSearchModal } from "./DocsSearchModal";
 const NAV_ITEMS = [
   { href: "/", label: "Overview", exact: true },
   { href: "/features", label: "Features", exact: false },
+  { href: "/workflows", label: "Workflows", exact: false },
   { href: "/docs", label: "Docs", exact: false },
   { href: "/releases", label: "Releases", exact: false },
 ] as const;
@@ -45,18 +46,21 @@ export function SiteHeader() {
   return (
     <>
       <header className="sticky top-0 z-40 border-b border-line-subtle bg-canvas/95 backdrop-blur-sm">
-        <div className="mx-auto flex h-15 max-w-[1240px] items-center justify-between gap-4 px-4 sm:px-6">
-          <div className="flex items-center gap-7">
+        <div className="mx-auto flex h-15 max-w-[1260px] items-center justify-between gap-4 px-4 sm:px-6">
+          <div className="flex items-center gap-6">
             <Link
               href="/"
               className="flex items-center gap-2.5 text-ink transition-opacity hover:opacity-90"
             >
               <BrandMark className="h-7 w-7" />
               <div className="flex items-baseline gap-2">
-                <span className="text-[15px] font-semibold tracking-tight">
+                <span
+                  translate="no"
+                  className="font-display text-[15px] font-semibold tracking-tight"
+                >
                   Aether Engine
                 </span>
-                <span className="hidden rounded border border-line bg-surface px-1.5 py-0.5 font-mono text-[11px] text-ink-muted sm:inline-block">
+                <span className="hidden rounded border border-line bg-surface px-1.5 py-0.5 font-mono text-[11px] tabular-nums text-ink-muted sm:inline-block">
                   v0.1.0
                 </span>
               </div>
@@ -73,13 +77,19 @@ export function SiteHeader() {
                     key={item.href}
                     href={item.href}
                     aria-current={active ? "page" : undefined}
-                    className={`rounded px-3 py-1.5 text-sm transition-colors ${
+                    className={`inline-flex items-center gap-1.5 rounded px-3 py-1.5 text-sm transition-colors ${
                       active
                         ? "bg-raised font-medium text-ink"
                         : "text-ink-secondary hover:bg-surface hover:text-ink"
                     }`}
                   >
-                    {item.label}
+                    {item.href === "/workflows" ? (
+                      <Workflow
+                        className="h-3.5 w-3.5 text-accent"
+                        aria-hidden="true"
+                      />
+                    ) : null}
+                    <span>{item.label}</span>
                   </Link>
                 );
               })}
@@ -96,7 +106,7 @@ export function SiteHeader() {
               <Search className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
               <span className="hidden sm:inline">Search docs</span>
               <kbd className="hidden rounded border border-line-subtle bg-canvas px-1.5 py-0.5 font-mono text-[10px] text-ink-muted lg:inline-block">
-                Ctrl K
+                Ctrl&nbsp;K
               </kbd>
             </button>
 
@@ -131,7 +141,7 @@ export function SiteHeader() {
               aria-expanded={mobileOpen}
               aria-controls="mobile-navigation-sheet"
               aria-label={mobileOpen ? "Close menu" : "Open menu"}
-              className="inline-flex items-center justify-center rounded border border-line bg-surface p-1.5 text-ink-secondary hover:border-line-strong hover:text-ink md:hidden"
+              className="inline-flex h-9 w-9 items-center justify-center rounded border border-line bg-surface text-ink-secondary transition-colors hover:border-line-strong hover:text-ink md:hidden"
             >
               {mobileOpen ? (
                 <X className="h-5 w-5" aria-hidden="true" />
@@ -145,7 +155,7 @@ export function SiteHeader() {
         {mobileOpen ? (
           <div
             id="mobile-navigation-sheet"
-            className="border-t border-line bg-surface px-4 py-4 md:hidden"
+            className="overscroll-contain border-t border-line bg-surface px-4 py-4 md:hidden"
           >
             <nav aria-label="Mobile" className="flex flex-col gap-1">
               {NAV_ITEMS.map((item) => {
@@ -156,7 +166,7 @@ export function SiteHeader() {
                     href={item.href}
                     onClick={() => setMobileOpenForPath(null)}
                     aria-current={active ? "page" : undefined}
-                    className={`rounded px-3 py-2.5 text-sm ${
+                    className={`flex min-h-[44px] items-center rounded px-3 py-2.5 text-sm transition-colors ${
                       active
                         ? "border border-line-strong bg-raised font-medium text-ink"
                         : "text-ink-secondary hover:bg-raised hover:text-ink"
@@ -170,7 +180,7 @@ export function SiteHeader() {
                 href="/download"
                 onClick={() => setMobileOpenForPath(null)}
                 aria-current={pathname === "/download" ? "page" : undefined}
-                className="mt-1 flex items-center justify-between rounded bg-accent px-3 py-2.5 text-sm font-semibold text-accent-ink"
+                className="mt-1 flex min-h-[44px] items-center justify-between rounded bg-accent px-3 py-2.5 text-sm font-semibold text-accent-ink"
               >
                 <span>Download Aether</span>
                 <Download className="h-4 w-4" aria-hidden="true" />
@@ -180,7 +190,7 @@ export function SiteHeader() {
                   href={REPO_URL}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex items-center justify-between rounded border border-line bg-canvas px-3 py-2 text-ink-secondary hover:text-ink"
+                  className="flex min-h-[44px] items-center justify-between rounded border border-line bg-canvas px-3 py-2 text-ink-secondary hover:text-ink"
                 >
                   <span>GitHub Repository</span>
                   <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -188,7 +198,7 @@ export function SiteHeader() {
                 <Link
                   href="/docs/troubleshooting/known-limitations"
                   onClick={() => setMobileOpenForPath(null)}
-                  className="flex items-center justify-between rounded border border-line bg-canvas px-3 py-2 text-ink-secondary hover:text-ink"
+                  className="flex min-h-[44px] items-center justify-between rounded border border-line bg-canvas px-3 py-2 text-ink-secondary hover:text-ink"
                 >
                   <span>v0.1.0 Limitations</span>
                 </Link>

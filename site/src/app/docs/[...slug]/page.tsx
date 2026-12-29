@@ -2,9 +2,23 @@ import type { ReactNode } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { AlertTriangle, ArrowLeft, ArrowRight, Info } from "lucide-react";
+import {
+  AlertTriangle,
+  ArrowLeft,
+  ArrowRight,
+  Info,
+  Workflow,
+} from "lucide-react";
+import { CliCommandBuilder } from "@/components/CliCommandBuilder";
 import { CodeBlock } from "@/components/CodeBlock";
+import { DocsTableOfContents } from "@/components/DocsTableOfContents";
+import { HostReadinessAdvisor } from "@/components/HostReadinessAdvisor";
+import { InteractiveEditorSchematic } from "@/components/InteractiveEditorSchematic";
+import { McpToolExplorer } from "@/components/McpToolExplorer";
+import { RendererTierTabs } from "@/components/RendererTierTabs";
+import { RhaiScriptPlayground } from "@/components/RhaiScriptPlayground";
 import { SourceBadgeLink } from "@/components/SourceBadgeLink";
+import { StudioKeymapExplorer } from "@/components/StudioKeymapExplorer";
 import {
   DOC_PAGES,
   getDocBySlug,
@@ -15,6 +29,60 @@ import {
 interface DocArticleProps {
   params: Promise<{ slug: string[] }>;
 }
+
+const DOC_WORKFLOW_MAP: Record<
+  string,
+  { preset: string; label: string }
+> = {
+  "getting-started/requirements": {
+    preset: "export-and-vm",
+    label: "Toolchain & Build Workflow",
+  },
+  "getting-started/install-and-run": {
+    preset: "command-bus",
+    label: "Editor & CommandBus Workflow",
+  },
+  "getting-started/first-scene": {
+    preset: "gameplay-loop",
+    label: "60 Hz Gameplay & Hot-Reload Workflow",
+  },
+  "editor/overview": {
+    preset: "command-bus",
+    label: "CommandBus & ECS Workflow",
+  },
+  "editor/3d-studio": {
+    preset: "studio-pipeline",
+    label: "3D Studio -> WGSL Workflow",
+  },
+  "rendering/tiers-and-capabilities": {
+    preset: "render-graph",
+    label: "Tiered wgpu RenderGraph Workflow",
+  },
+  "gameplay/physics-audio-scripting": {
+    preset: "gameplay-loop",
+    label: "XPBD, Audio & Rhai Workflow",
+  },
+  "build/exporting-games": {
+    preset: "export-and-vm",
+    label: ".aetherpak Export Workflow",
+  },
+  "testing/device-vm-lab": {
+    preset: "export-and-vm",
+    label: "Device & VM Soak Lab Workflow",
+  },
+  "automation/native-mcp": {
+    preset: "mcp-automation",
+    label: "Local MCP Agent Loop Workflow",
+  },
+  "reference/cli": {
+    preset: "export-and-vm",
+    label: "Headless CLI Build & Test Workflow",
+  },
+  "troubleshooting/known-limitations": {
+    preset: "export-and-vm",
+    label: "Export & Platform Gates Workflow",
+  },
+};
 
 export function generateStaticParams() {
   return DOC_PAGES.map((page) => ({ slug: page.slug }));
@@ -55,14 +123,14 @@ function RenderDocBlock({ block }: { block: DocBlock }) {
   switch (block.type) {
     case "paragraph":
       return (
-        <p className="text-sm leading-7 text-ink-secondary">
+        <p className="max-w-[72ch] text-sm leading-7 text-ink-secondary">
           {renderInlineFormatting(block.text)}
         </p>
       );
 
     case "list":
       return (
-        <ul className="space-y-3 text-sm leading-relaxed text-ink-secondary">
+        <ul className="max-w-[72ch] space-y-3 text-sm leading-relaxed text-ink-secondary">
           {block.items.map((item, i) => (
             <li key={i} className="flex gap-2.5">
               <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-accent" />
@@ -92,7 +160,7 @@ function RenderDocBlock({ block }: { block: DocBlock }) {
 
     case "table":
       return (
-        <div className="overflow-hidden rounded-md border border-line bg-surface">
+        <div className="overflow-hidden rounded-lg border border-line bg-surface">
           {block.caption ? (
             <div className="border-b border-line bg-canvas px-4 py-2 font-mono text-xs text-ink-muted">
               {block.caption}
@@ -109,7 +177,7 @@ function RenderDocBlock({ block }: { block: DocBlock }) {
                   ))}
                 </tr>
               </thead>
-              <tbody className="divide-y divide-line-subtle">
+              <tbody className="divide-y divide-line-subtle tabular-nums">
                 {block.rows.map((row, rowIdx) => (
                   <tr key={rowIdx}>
                     {row.map((cell, cellIdx) => (
@@ -135,14 +203,14 @@ function RenderDocBlock({ block }: { block: DocBlock }) {
     case "callout":
       return (
         <div
-          className={`rounded-md border p-4 ${
+          className={`rounded-lg border p-4 ${
             block.tone === "warning"
               ? "border-amber/40 bg-amber-dim"
               : "border-accent/35 bg-accent-dim"
           }`}
         >
           <div
-            className={`flex items-center gap-2 font-mono text-xs font-semibold ${
+            className={`flex items-center gap-2 text-xs font-semibold ${
               block.tone === "warning" ? "text-amber" : "text-accent"
             }`}
           >
@@ -153,11 +221,38 @@ function RenderDocBlock({ block }: { block: DocBlock }) {
             )}
             <span>{block.title}</span>
           </div>
-          <p className="mt-2 text-xs leading-relaxed text-ink-secondary">
+          <p className="mt-1.5 text-xs leading-relaxed text-ink-secondary">
             {renderInlineFormatting(block.text)}
           </p>
         </div>
       );
+  }
+}
+
+function InteractiveDocWidget({ slugPath }: { slugPath: string }) {
+  switch (slugPath) {
+    case "getting-started/requirements":
+      return <HostReadinessAdvisor />;
+    case "getting-started/install-and-run":
+      return <CliCommandBuilder defaultMode="editor" />;
+    case "editor/overview":
+      return <InteractiveEditorSchematic />;
+    case "editor/3d-studio":
+      return <StudioKeymapExplorer />;
+    case "rendering/tiers-and-capabilities":
+      return <RendererTierTabs />;
+    case "gameplay/physics-audio-scripting":
+      return <RhaiScriptPlayground />;
+    case "build/exporting-games":
+      return <CliCommandBuilder defaultMode="build" />;
+    case "testing/device-vm-lab":
+      return <CliCommandBuilder defaultMode="test" />;
+    case "automation/native-mcp":
+      return <McpToolExplorer />;
+    case "reference/cli":
+      return <CliCommandBuilder defaultMode="build" />;
+    default:
+      return null;
   }
 }
 
@@ -169,9 +264,11 @@ export default async function DocArticlePage({ params }: DocArticleProps) {
   }
 
   const { prev, next } = getDocNeighbors(doc.slugPath);
+  const wfBridge = DOC_WORKFLOW_MAP[doc.slugPath];
+  const interactiveWidget = <InteractiveDocWidget slugPath={doc.slugPath} />;
 
   return (
-    <div className="xl:grid xl:grid-cols-12 xl:gap-8">
+    <div className="xl:grid xl:grid-cols-12 xl:gap-10">
       <article className="min-w-0 xl:col-span-9">
         {/* Breadcrumbs */}
         <nav
@@ -189,25 +286,28 @@ export default async function DocArticlePage({ params }: DocArticleProps) {
 
         {/* Article Header */}
         <header className="mt-4 border-b border-line pb-6">
-          <div className="flex flex-wrap items-center gap-2 font-mono text-xs text-ink-muted">
-            <span className="rounded border border-line bg-surface px-2 py-0.5 text-accent">
-              v0.1.0
-            </span>
-            <span>·</span>
-            <span>{doc.readingMinutes} min read</span>
+          <div className="flex flex-wrap items-start justify-between gap-4">
+            <h1 className="text-3xl font-semibold tracking-tight text-ink">
+              {doc.title}
+            </h1>
+            {wfBridge ? (
+              <Link
+                href={`/workflows?preset=${wfBridge.preset}`}
+                className="inline-flex shrink-0 items-center gap-1.5 rounded border border-accent/45 bg-accent-dim px-3 py-1.5 font-mono text-xs font-medium text-accent transition-colors hover:bg-accent hover:text-accent-ink"
+              >
+                <Workflow className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>{wfBridge.label}</span>
+              </Link>
+            ) : null}
           </div>
 
-          <h1 className="mt-3 text-3xl font-semibold tracking-tight text-ink">
-            {doc.title}
-          </h1>
-          <p className="mt-3 text-base leading-relaxed text-ink-secondary">
+          <p className="mt-3 max-w-[68ch] text-base leading-relaxed text-ink-secondary">
             {doc.summary}
           </p>
 
-          {/* Source References */}
           <div className="mt-4 flex flex-wrap items-center gap-2">
-            <span className="font-mono text-[11px] text-ink-muted">
-              Verified source:
+            <span className="rounded border border-line bg-surface px-2 py-0.5 font-mono text-[11px] tabular-nums text-ink-muted">
+              v0.1.0 · {doc.readingMinutes}&nbsp;min read
             </span>
             {doc.sourceLinks.map((src) => (
               <SourceBadgeLink
@@ -219,16 +319,13 @@ export default async function DocArticlePage({ params }: DocArticleProps) {
           </div>
         </header>
 
-        {/* Compact Mobile / Tablet Table of Contents */}
+        {/* Compact Mobile / Tablet Jump Strip */}
         {doc.sections.length > 1 ? (
           <nav
             aria-label="On this page"
-            className="mt-6 rounded-md border border-line bg-surface p-3.5 xl:hidden"
+            className="mt-6 border-b border-line-subtle pb-4 xl:hidden"
           >
-            <div className="font-mono text-[11px] font-semibold text-ink-muted">
-              On this page
-            </div>
-            <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1.5 text-xs">
+            <ul className="flex flex-wrap gap-x-4 gap-y-1.5 text-xs">
               {doc.sections.map((section) => (
                 <li key={section.id}>
                   <a
@@ -243,19 +340,21 @@ export default async function DocArticlePage({ params }: DocArticleProps) {
           </nav>
         ) : null}
 
-        {/* Sections */}
-        <div className="mt-8 space-y-10">
+        {/* Interactive Instrument Mounted Directly Inside the Documentation Chapter */}
+        {interactiveWidget ? (
+          <div className="mt-8">{interactiveWidget}</div>
+        ) : null}
+
+        {/* Documentation Sections */}
+        <div className="mt-10 space-y-12">
           {doc.sections.map((section) => (
             <section
               key={section.id}
               id={section.id}
               className="scroll-mt-24 space-y-4"
             >
-              <h2 className="group flex items-center gap-2 text-xl font-semibold tracking-tight text-ink">
-                <a
-                  href={`#${section.id}`}
-                  className="hover:text-accent"
-                >
+              <h2 className="text-xl font-semibold tracking-tight text-ink">
+                <a href={`#${section.id}`} className="hover:text-accent">
                   {section.heading}
                 </a>
               </h2>
@@ -266,7 +365,7 @@ export default async function DocArticlePage({ params }: DocArticleProps) {
           ))}
         </div>
 
-        {/* Previous / Next Links */}
+        {/* Previous / Next Pagination */}
         <nav
           aria-label="Documentation chapter pagination"
           className="mt-12 grid gap-4 border-t border-line pt-8 sm:grid-cols-2"
@@ -274,7 +373,7 @@ export default async function DocArticlePage({ params }: DocArticleProps) {
           {prev ? (
             <Link
               href={`/docs/${prev.slugPath}`}
-              className="group rounded-md border border-line bg-surface p-4 transition-colors hover:border-line-strong hover:bg-raised"
+              className="group rounded-lg border border-line bg-surface p-4 transition-colors hover:border-line-strong hover:bg-raised"
             >
               <div className="inline-flex items-center gap-1 font-mono text-xs text-ink-muted">
                 <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
@@ -291,7 +390,7 @@ export default async function DocArticlePage({ params }: DocArticleProps) {
           {next ? (
             <Link
               href={`/docs/${next.slugPath}`}
-              className="group rounded-md border border-line bg-surface p-4 text-right transition-colors hover:border-line-strong hover:bg-raised"
+              className="group rounded-lg border border-line bg-surface p-4 text-right transition-colors hover:border-line-strong hover:bg-raised"
             >
               <div className="inline-flex items-center justify-end gap-1 font-mono text-xs text-ink-muted">
                 <span>Next</span>
@@ -305,28 +404,11 @@ export default async function DocArticlePage({ params }: DocArticleProps) {
         </nav>
       </article>
 
-      {/* Desktop Sticky Table of Contents */}
+      {/* Desktop Live Scroll-Spy Table of Contents */}
       <aside className="hidden xl:col-span-3 xl:block">
-        <nav
-          aria-label="Table of contents"
-          className="sticky top-20 rounded-md border border-line bg-surface p-4"
-        >
-          <div className="font-mono text-[11px] font-semibold text-ink">
-            On this page
-          </div>
-          <ul className="mt-3 space-y-2 border-l border-line-subtle pl-3 text-xs">
-            {doc.sections.map((section) => (
-              <li key={section.id}>
-                <a
-                  href={`#${section.id}`}
-                  className="block text-ink-secondary transition-colors hover:text-accent"
-                >
-                  {section.heading}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </nav>
+        <DocsTableOfContents
+          items={doc.sections.map((s) => ({ id: s.id, heading: s.heading }))}
+        />
       </aside>
     </div>
   );

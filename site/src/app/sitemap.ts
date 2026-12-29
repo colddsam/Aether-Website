@@ -9,6 +9,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const staticRoutes = [
     "",
     "/features",
+    "/workflows",
     "/download",
     "/docs",
     "/releases",
@@ -23,7 +24,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
     lastModified,
     changeFrequency:
       route === "/download" || route === "/releases" ? "daily" : "weekly",
-    priority: route === "" ? 1.0 : route === "/download" || route === "/docs" ? 0.9 : 0.7,
+    priority:
+      route === ""
+        ? 1.0
+        : route === "/download" || route === "/docs" || route === "/workflows"
+        ? 0.9
+        : 0.7,
   }));
 
   for (const group of FEATURE_GROUPS) {

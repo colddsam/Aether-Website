@@ -27,25 +27,25 @@ const SECTIONS = [
   },
   {
     title: "5. Local-First Privacy (Zero Default Telemetry)",
-    body: "Aether Engine runs locally on your machine and does not collect or transmit telemetry by default. Note that optional test builds explicitly compiled by you with `--telemetry` emit performance metrics locally to the `aether test` harness.",
+    body: "Aether Engine runs locally on your machine and does not collect or transmit telemetry by default. Optional test builds explicitly compiled by you with `--telemetry` emit performance metrics locally to the `aether test` harness.",
   },
   {
     title: "6. Warranty Disclaimer & Limitation of Liability",
-    body: 'THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED. Experimental workflows—including macOS/iOS export pipelines and virtual device benchmarking—may be incomplete or change between releases. To the maximum extent permitted by law, the authors and maintainers are not liable for any damages or data loss arising from use of the Software.',
+    body: "THE SOFTWARE IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED. Experimental workflows—including macOS/iOS export pipelines and virtual device benchmarking—may be incomplete or change between releases. To the maximum extent permitted by law, the authors and maintainers are not liable for any damages or data loss arising from use of the Software.",
   },
 ] as const;
 
 export default function TermsPage() {
   return (
     <div className="mx-auto max-w-[960px] px-4 py-14 sm:px-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line pb-6">
         <div>
-          <p className="font-mono text-xs text-accent">
-            Last updated: December 29, 2026
-          </p>
-          <h1 className="mt-1.5 text-3xl font-semibold tracking-tight text-ink">
+          <h1 className="text-3xl font-semibold tracking-tight text-ink">
             Terms of Use & Privacy Statement
           </h1>
+          <p className="mt-1.5 font-mono text-xs text-ink-muted">
+            Last updated: Dec 29, 2026
+          </p>
         </div>
         <SourceBadgeLink
           label="TERMS_AND_CONDITIONS.md"
@@ -53,20 +53,11 @@ export default function TermsPage() {
         />
       </div>
 
-      <p className="mt-4 text-sm leading-relaxed text-ink-secondary">
-        Summary and policy text reflecting{" "}
-        <code className="font-mono text-ink">TERMS_AND_CONDITIONS.md</code> in
-        the official Aether Engine repository.
-      </p>
-
-      <div className="mt-8 space-y-4">
+      <div className="mt-6 divide-y divide-line border-b border-line">
         {SECTIONS.map((sec) => (
-          <section
-            key={sec.title}
-            className="rounded-md border border-line bg-surface p-5"
-          >
-            <h2 className="text-sm font-semibold text-ink">{sec.title}</h2>
-            <p className="mt-2 text-xs leading-relaxed text-ink-secondary">
+          <section key={sec.title} className="py-5">
+            <h2 className="text-base font-semibold text-ink">{sec.title}</h2>
+            <p className="mt-2 max-w-[72ch] text-sm leading-relaxed text-ink-secondary">
               {sec.body}
             </p>
           </section>

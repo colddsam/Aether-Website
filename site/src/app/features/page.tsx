@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { AlertTriangle, BookOpen } from "lucide-react";
+import { AlertTriangle, BookOpen, Workflow } from "lucide-react";
 import { CodeBlock } from "@/components/CodeBlock";
 import { SourceBadgeLink } from "@/components/SourceBadgeLink";
 import { FEATURE_GROUPS, WORKSPACE_CRATES } from "@/data/engine-facts";
@@ -11,29 +11,35 @@ export const metadata: Metadata = {
     "Technical breakdown of Aether Engine's ECS & CommandBus editor, BMesh 3D Studio, tiered wgpu renderer, XPBD physics, spatial audio, Rhai scripting, 7-target exporter, VM device lab, and local MCP server.",
 };
 
+const WORKFLOW_PRESET_BY_SLUG: Record<string, string> = {
+  "editor-and-ecs": "command-bus",
+  "3d-studio": "studio-pipeline",
+  "gpu-renderer": "render-graph",
+  "physics-audio-scripting": "gameplay-loop",
+  "export-pipeline": "export-and-vm",
+  "device-vm-lab": "export-and-vm",
+  "agent-workflows": "mcp-automation",
+};
+
 export default function FeaturesOverviewPage() {
   return (
     <div>
-      {/* Header */}
-      <section className="border-b border-line-subtle bg-workstation-grid">
-        <div className="mx-auto max-w-[1240px] px-4 py-14 sm:px-6">
-          <p className="font-mono text-xs text-accent">
-            Architecture & Subsystem Inventory · v0.1.0
-          </p>
-          <h1 className="mt-2 max-w-3xl text-3xl font-semibold tracking-tight text-ink sm:text-4xl">
+      {/* Clean Typographic Header (Zero Eyebrow Kicker, Zero Wallpaper Grid) */}
+      <section className="border-b border-line-subtle">
+        <div className="mx-auto max-w-[1260px] px-4 py-14 sm:px-6">
+          <h1 className="max-w-3xl text-3xl font-semibold tracking-tight text-ink sm:text-4xl">
             Seven integrated Rust subsystems, zero hidden runtime magic.
           </h1>
-          <p className="mt-4 max-w-2xl text-base leading-relaxed text-ink-secondary">
+          <p className="mt-4 max-w-[66ch] text-base leading-relaxed text-ink-secondary">
             Every capability in Aether maps to an explicit Cargo crate under{" "}
             <code className="font-mono text-sm text-ink">crates/</code> or{" "}
-            <code className="font-mono text-sm text-ink">apps/</code>. Editor-only
+            <code className="font-mono text-sm text-ink">apps/</code>. Editor
             crates (<code className="font-mono text-sm text-ink">aether_ui</code>,{" "}
             <code className="font-mono text-sm text-ink">aether_dcc</code>,{" "}
             <code className="font-mono text-sm text-ink">aether_agent</code>) are
-            excluded automatically when compiling standalone player games.
+            excluded automatically when compiling standalone player builds.
           </p>
 
-          {/* Anchor Jump Strip */}
           <nav
             aria-label="Feature sections"
             className="mt-8 flex flex-wrap gap-2"
@@ -51,24 +57,31 @@ export default function FeaturesOverviewPage() {
         </div>
       </section>
 
-      {/* Editorial Subsystem Sections */}
+      {/* Editorial Asymmetric Subsystem Dossier (Open Hairlines, Zero Nested Card Soup) */}
       <div className="divide-y divide-line-subtle">
         {FEATURE_GROUPS.map((group, idx) => {
           const reversed = idx % 2 === 1;
+          const wfPreset =
+            WORKFLOW_PRESET_BY_SLUG[group.slug] ?? "command-bus";
+
           return (
             <section
               key={group.slug}
               id={group.slug}
-              className={idx % 2 === 1 ? "bg-surface/60" : "bg-canvas"}
+              className={idx % 2 === 1 ? "bg-surface/55" : "bg-canvas"}
             >
-              <div className="mx-auto max-w-[1240px] px-4 py-14 sm:px-6">
-                <div className="grid gap-10 lg:grid-cols-12 lg:items-start">
+              <div className="mx-auto max-w-[1260px] px-4 py-16 sm:px-6">
+                <div className="grid gap-12 lg:grid-cols-12 lg:items-start">
                   <div
                     className={`lg:col-span-6 ${
                       reversed ? "lg:order-2" : "lg:order-1"
                     }`}
                   >
-                    <div className="flex flex-wrap items-center gap-2 font-mono text-xs">
+                    <h2 className="text-2xl font-semibold tracking-tight text-ink sm:text-[28px]">
+                      {group.title}
+                    </h2>
+
+                    <div className="mt-2.5 flex flex-wrap items-center gap-1.5 font-mono text-xs">
                       {group.crateNames.map((crate) => (
                         <span
                           key={crate}
@@ -79,62 +92,60 @@ export default function FeaturesOverviewPage() {
                       ))}
                     </div>
 
-                    <h2 className="mt-3 text-2xl font-semibold tracking-tight text-ink">
-                      {group.title}
-                    </h2>
-                    <p className="mt-3 text-sm leading-relaxed text-ink-secondary">
+                    <p className="mt-4 text-sm leading-relaxed text-ink-secondary">
                       {group.problemSolved}
                     </p>
                     <p className="mt-2.5 text-sm leading-relaxed text-ink">
-                      <strong className="font-medium text-accent">
-                        Developer benefit:
-                      </strong>{" "}
                       {group.benefit}
                     </p>
 
-                    <div className="mt-5 grid gap-3 sm:grid-cols-2">
+                    <dl className="mt-6 divide-y divide-line-subtle border-y border-line-subtle">
                       {group.capabilities.map((cap) => (
-                        <div
-                          key={cap.heading}
-                          className="rounded border border-line-subtle bg-surface p-3.5"
-                        >
-                          <h3 className="text-xs font-semibold text-ink">
+                        <div key={cap.heading} className="py-3">
+                          <dt className="text-xs font-semibold text-ink">
                             {cap.heading}
-                          </h3>
-                          <p className="mt-1 text-xs leading-relaxed text-ink-secondary">
+                          </dt>
+                          <dd className="mt-1 text-xs leading-relaxed text-ink-secondary">
                             {cap.detail}
-                          </p>
+                          </dd>
                         </div>
                       ))}
-                    </div>
+                    </dl>
 
                     {group.caveats && group.caveats.length > 0 ? (
-                      <div className="mt-4 rounded border border-amber/35 bg-amber-dim p-3.5">
-                        <div className="flex items-center gap-1.5 font-mono text-[11px] font-medium text-amber">
-                          <AlertTriangle
-                            className="h-3.5 w-3.5"
-                            aria-hidden="true"
-                          />
-                          <span>Current v0.1.0 Scope & Caveats</span>
-                        </div>
-                        <ul className="mt-1.5 space-y-1 text-xs text-ink-secondary">
+                      <div className="mt-4 flex items-start gap-2.5 rounded-md border border-amber/35 bg-amber-dim p-3.5 text-xs text-ink-secondary">
+                        <AlertTriangle
+                          className="mt-0.5 h-4 w-4 shrink-0 text-amber"
+                          aria-hidden="true"
+                        />
+                        <ul className="space-y-1">
                           {group.caveats.map((c) => (
-                            <li key={c}>• {c}</li>
+                            <li key={c}>{c}</li>
                           ))}
                         </ul>
                       </div>
                     ) : null}
 
-                    <div className="mt-6 flex flex-wrap items-center gap-3">
+                    <div className="mt-6 flex flex-wrap items-center gap-2.5">
                       <Link
                         href={`/features/${group.slug}`}
-                        className="rounded bg-accent px-3.5 py-2 text-xs font-semibold text-accent-ink hover:bg-accent-strong"
+                        className="rounded bg-accent px-3.5 py-2 text-xs font-semibold text-accent-ink transition-colors hover:bg-accent-strong"
                       >
-                        Subsystem Specification
+                        Interactive Spec
+                      </Link>
+                      <Link
+                        href={`/workflows?preset=${wfPreset}`}
+                        className="inline-flex items-center gap-1.5 rounded border border-line-strong bg-surface px-3.5 py-2 text-xs font-medium text-ink transition-colors hover:bg-raised"
+                      >
+                        <Workflow
+                          className="h-3.5 w-3.5 text-accent"
+                          aria-hidden="true"
+                        />
+                        <span>Node Workflow</span>
                       </Link>
                       <Link
                         href={`/docs/${group.docSlug}`}
-                        className="inline-flex items-center gap-1.5 rounded border border-line-strong bg-surface px-3.5 py-2 text-xs font-medium text-ink hover:bg-raised"
+                        className="inline-flex items-center gap-1.5 rounded border border-line bg-surface px-3.5 py-2 text-xs font-medium text-ink-secondary transition-colors hover:text-ink"
                       >
                         <BookOpen
                           className="h-3.5 w-3.5 text-accent"
@@ -146,7 +157,7 @@ export default function FeaturesOverviewPage() {
                   </div>
 
                   <div
-                    className={`space-y-4 lg:col-span-6 ${
+                    className={`space-y-5 lg:col-span-6 ${
                       reversed ? "lg:order-1" : "lg:order-2"
                     }`}
                   >
@@ -156,15 +167,13 @@ export default function FeaturesOverviewPage() {
                       code={group.workflowSnippet.code}
                     />
 
-                    <dl className="grid grid-cols-2 gap-2.5 rounded-md border border-line bg-surface p-4">
+                    <dl className="grid grid-cols-2 gap-x-6 gap-y-3 border-t border-line pt-4 font-mono text-xs tabular-nums">
                       {group.specs.map((spec) => (
                         <div key={spec.label}>
-                          <dt className="font-mono text-[11px] text-ink-muted">
+                          <dt className="text-[11px] text-ink-muted">
                             {spec.label}
                           </dt>
-                          <dd className="mt-0.5 font-mono text-xs text-ink">
-                            {spec.value}
-                          </dd>
+                          <dd className="mt-0.5 text-ink">{spec.value}</dd>
                         </div>
                       ))}
                     </dl>
@@ -186,44 +195,42 @@ export default function FeaturesOverviewPage() {
         })}
       </div>
 
-      {/* Complete Cargo Workspace Map */}
+      {/* Complete Cargo Workspace Ledger */}
       <section className="border-t border-line bg-surface">
-        <div className="mx-auto max-w-[1240px] px-4 py-16 sm:px-6">
+        <div className="mx-auto max-w-[1260px] px-4 py-16 sm:px-6">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
-              <p className="font-mono text-xs text-accent">
-                Cargo.toml · Workspace Structure
-              </p>
-              <h2 className="mt-2 text-2xl font-semibold tracking-tight text-ink">
-                13 Modular Library Crates & 3 Application Targets
+              <h2 className="text-2xl font-semibold tracking-tight text-ink">
+                13 Modular Library Crates & 3 Application Binaries
               </h2>
+              <p className="mt-1 text-sm text-ink-secondary">
+                Verified workspace layout from root{" "}
+                <code className="font-mono text-xs text-ink">Cargo.toml</code>{" "}
+                and <code className="font-mono text-xs text-ink">ARCHITECTURE.md</code>.
+              </p>
             </div>
             <SourceBadgeLink label="ARCHITECTURE.md" path="ARCHITECTURE.md" />
           </div>
 
-          <div className="mt-6 overflow-hidden rounded-md border border-line bg-canvas">
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs">
-                <thead className="border-b border-line bg-surface font-mono text-[11px] text-ink-muted">
-                  <tr>
-                    <th className="px-4 py-3">Workspace Path</th>
-                    <th className="px-4 py-3">Responsibility</th>
+          <div className="mt-6 overflow-x-auto border-t border-line">
+            <table className="w-full text-left text-xs">
+              <thead className="border-b border-line font-mono text-[11px] text-ink-muted">
+                <tr>
+                  <th className="py-3 pr-6">Workspace Path</th>
+                  <th className="py-3">Responsibility</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-line-subtle">
+                {WORKSPACE_CRATES.map((item) => (
+                  <tr key={item.path}>
+                    <td className="whitespace-nowrap py-2.5 pr-6 font-mono text-accent">
+                      {item.path}
+                    </td>
+                    <td className="py-2.5 text-ink-secondary">{item.role}</td>
                   </tr>
-                </thead>
-                <tbody className="divide-y divide-line-subtle">
-                  {WORKSPACE_CRATES.map((item) => (
-                    <tr key={item.path}>
-                      <td className="whitespace-nowrap px-4 py-2.5 font-mono text-accent">
-                        {item.path}
-                      </td>
-                      <td className="px-4 py-2.5 text-ink-secondary">
-                        {item.role}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+                ))}
+              </tbody>
+            </table>
           </div>
         </div>
       </section>

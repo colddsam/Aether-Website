@@ -274,7 +274,7 @@ export function InteractiveEditorSchematic() {
         role="tabpanel"
         id={`schematic-panel-${mode}`}
         aria-labelledby={`schematic-tab-${mode}`}
-        className="bg-workstation-subgrid p-3"
+        className="bg-viewport-grid p-3"
       >
         {mode === "manual" ? (
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-12">
