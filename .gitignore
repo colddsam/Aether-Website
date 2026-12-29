@@ -1,0 +1,19 @@
+# Engine source checkout (keep separate from website repository)
+/reference/Aether/
+
+# Website app
+/site/node_modules/
+/site/.next/
+/site/out/
+/site/dist/
+/site/build/
+/site/.vercel/
+/site/coverage/
+
+# Environment and local files
+.env
+.env.*
+!.env.example
+.DS_Store
+Thumbs.db
+*.log

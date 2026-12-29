@@ -1,0 +1,141 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: dark;
+
+  --bg-canvas: #0b0e12;
+  --bg-surface: #11161c;
+  --bg-raised: #171e26;
+  --bg-hover: #1e2732;
+  --bg-code: #080b0e;
+
+  --border-subtle: #1d2630;
+  --border-default: #26313c;
+  --border-strong: #364554;
+
+  --fg-primary: #e9eef2;
+  --fg-secondary: #9aa8b5;
+  --fg-muted: #6e7e8d;
+
+  --accent: #79d9e8;
+  --accent-strong: #9be6f2;
+  --accent-dim: rgba(121, 217, 232, 0.11);
+  --accent-border: rgba(121, 217, 232, 0.34);
+  --accent-ink: #071318;
+
+  --amber: #e5a45c;
+  --amber-dim: rgba(229, 164, 92, 0.11);
+  --amber-border: rgba(229, 164, 92, 0.34);
+
+  --emerald: #6ec47d;
+  --emerald-dim: rgba(110, 196, 125, 0.12);
+  --crimson: #f07068;
+
+  --axis-x: #eb5260;
+  --axis-y: #82c83c;
+  --axis-z: #4a8ef5;
+}
+
+@theme inline {
+  --color-canvas: var(--bg-canvas);
+  --color-surface: var(--bg-surface);
+  --color-raised: var(--bg-raised);
+  --color-hover: var(--bg-hover);
+  --color-code: var(--bg-code);
+
+  --color-line-subtle: var(--border-subtle);
+  --color-line: var(--border-default);
+  --color-line-strong: var(--border-strong);
+
+  --color-ink: var(--fg-primary);
+  --color-ink-secondary: var(--fg-secondary);
+  --color-ink-muted: var(--fg-muted);
+
+  --color-accent: var(--accent);
+  --color-accent-strong: var(--accent-strong);
+  --color-accent-dim: var(--accent-dim);
+  --color-accent-ink: var(--accent-ink);
+
+  --color-amber: var(--amber);
+  --color-amber-dim: var(--amber-dim);
+  --color-emerald: var(--emerald);
+  --color-crimson: var(--crimson);
+
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, -apple-system,
+    BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo,
+    Monaco, Consolas, monospace;
+}
+
+html {
+  background-color: var(--bg-canvas);
+  color: var(--fg-primary);
+  scroll-behavior: smooth;
+  scroll-padding-top: 5rem;
+}
+
+body {
+  background-color: var(--bg-canvas);
+  color: var(--fg-primary);
+  font-family: var(--font-sans);
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background-color: rgba(121, 217, 232, 0.24);
+  color: #ffffff;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Subtle CAD/workstation structural coordinate grid */
+.bg-workstation-grid {
+  background-image:
+    linear-gradient(to right, rgba(38, 49, 60, 0.34) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(38, 49, 60, 0.34) 1px, transparent 1px);
+  background-size: 36px 36px;
+}
+
+.bg-workstation-subgrid {
+  background-image:
+    linear-gradient(to right, rgba(38, 49, 60, 0.22) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(38, 49, 60, 0.22) 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+
+/* Clean custom scrollbar for code blocks and docs sidebar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--bg-canvas);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border-default);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--border-strong);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
